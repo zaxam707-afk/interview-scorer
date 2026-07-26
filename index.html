@@ -174,12 +174,12 @@
       <div>
         <div class="scoreline">
           <span>MUST：</span>
-          <span id="mustScore" class="score">0</span><span>/ 8</span>
+          <span id="mustScore" class="score">0</span><span>/ 10</span>
           <span id="mustVerdict" class="result fail">（未評価）</span>
         </div>
         <div class="scoreline" style="margin-top:6px">
           <span>総合点：</span>
-          <span id="totalScore" class="score">0</span><span>/ 12</span>
+          <span id="totalScore" class="score">0</span><span>/ 14</span>
           <span>→</span>
           <span id="offerWage" class="offer-wage inactive">—</span>
         </div>
@@ -221,7 +221,7 @@ const MUST_ITEMS = [
       "これまでのご経験について簡単に教えてください。",
       "初めての相手に電話をする際、意識している点は何ですか？"
     ],
-    hint: "0〜3点で採点 → 2点以上＝2点付与、1点＝1点付与、0点＝不合格。生スコアはCV管理に転用。",
+    hint: "0〜3点で採点 → 生スコアがそのまま得点に。※0点＝不合格。生スコアはCV管理にも転用。",
     samples: { 3: "要点を簡潔に説明。志望動機も具体。", 2: "要点は概ね説明できる。", 1: "抽象的・的外れ気味。", 0: "要点が伝わらない。" }
   },
   {
@@ -233,7 +233,7 @@ const MUST_ITEMS = [
       "仕事内容説明後、気になった点はありますか？",
       "新しい業務を覚える際の進め方を教えてください。"
     ],
-    hint: "0〜3点で採点 → 2点以上＝2点付与、1点＝1点付与、0点＝不合格。生スコアはCV管理に転用。",
+    hint: "0〜3点で採点 → 生スコアがそのまま得点に。※0点＝不合格。生スコアはCV管理にも転用。",
     samples: { 3: "要点理解＋適切な質問。", 2: "理解はできている。質問少なめ。", 1: "理解が浅い。", 0: "理解困難。" }
   },
   {
@@ -390,10 +390,8 @@ function calcAll() {
       } else {
         evaluated = true;
         rawScore = Number(sel.value);
-        // 生スコア2以上=2点、1=1点、0=0点
-        if (rawScore >= 2) pts = 2;
-        else if (rawScore === 1) pts = 1;
-        else pts = 0;
+        // 生スコアをそのまま得点に（0点は足切り）
+        pts = rawScore;
       }
     }
     else if (item.type === "yes_no") {
