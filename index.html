@@ -174,12 +174,12 @@
       <div>
         <div class="scoreline">
           <span>MUST：</span>
-          <span id="mustScore" class="score">0</span><span>/ 10</span>
+          <span id="mustScore" class="score">0</span><span>/ 8</span>
           <span id="mustVerdict" class="result fail">（未評価）</span>
         </div>
         <div class="scoreline" style="margin-top:6px">
           <span>総合点：</span>
-          <span id="totalScore" class="score">0</span><span>/ 14</span>
+          <span id="totalScore" class="score">0</span><span>/ 12</span>
           <span>→</span>
           <span id="offerWage" class="offer-wage inactive">—</span>
         </div>
@@ -422,7 +422,9 @@ function calcAll() {
     }
   });
 
-  mustScoreEl.textContent = String(mustTotal);
+  // --- MUST表示 ---
+  const mustTotalCapped = Math.min(8, mustTotal);
+  mustScoreEl.textContent = String(mustTotalCapped);
 
   // --- MUST判定 ---
   // 0点項目あり → 即不合格
@@ -464,7 +466,7 @@ function calcAll() {
   wantContainer.className = mustPassed ? "grid" : "grid want-disabled";
 
   // --- 総合点 & オファー時給 ---
-  const grandTotal = mustPassed ? mustTotal + wantTotal : mustTotal;
+  const grandTotal = mustPassed ? mustTotalCapped + wantTotal : mustTotalCapped;
   totalScoreEl.textContent = String(grandTotal);
 
   if (!allMustEvaluated) {
