@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>面接官スコアシート｜新評価基準</title>
+
+<!-- Excel出力（SheetJS） -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- カレンダーUI（Flatpickr） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+  :root{
+    --bg:#0f172a; --card:#111827; --ink:#e5e7eb; --muted:#9ca3af;
+    --accent:#22d3ee; --accent2:#a78bfa;
+    --green:#34d399; --red:#ef4444; --orange:#f59e0b; --blue:#3b82f6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background: radial-gradient(1200px 600px at 80% -10%, #1f2937 0%, #0b1022 55%, #080c19 100%), var(--bg);
+    color:var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP","Noto Sans","Apple Color Emoji","Segoe UI Emoji";
+  }
+  .wrap{max-width:980px; margin:48px auto; padding:0 20px;}
+  header{text-align:center; margin-bottom:28px;}
+  .hero{
+    display:inline-block; padding:16px 22px; border:1px solid #233; border-radius:12px;
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); box-shadow:0 20px 80px rgba(0,0,0,.35);
+  }
+  h1{font-size:clamp(22px,3.2vw,34px); margin:0 0 6px;}
+  .sub{color:var(--muted); font-size:14px;}
+
+  .grid{display:grid; gap:16px; grid-template-columns:1fr; margin:18px 0 28px;}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    border:1px solid #1f2937; border-radius:14px; padding:16px;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);
+  }
+  label.small{font-size:13px; color:var(--muted);}
+  input[type="text"], textarea, select{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid #243047; background:#0b1222; color:var(--ink);
+    outline:none; box-shadow:inset 0 2px 8px rgba(0,0,0,.25);
+  }
+  textarea{min-height:110px; resize:vertical;}
+  .row{display:grid; gap:12px; grid-template-columns:1fr;}
+  @media(min-width:700px){ .row{grid-template-columns:1fr 1fr;} }
+
+  /* セクション見出し */
+  .section-label{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+    color:var(--accent); margin:24px 0 8px; padding:6px 14px;
+    border:1px solid rgba(34,211,238,.2); border-radius:999px;
+    background:rgba(34,211,238,.06);
+  }
+  .section-label.want{color:var(--accent2); border-color:rgba(167,139,250,.2); background:rgba(167,139,250,.06);}
+
+  /* アコーディオン */
+  .accordion{border-radius:12px; overflow:hidden; border:1px solid #1e293b; margin-bottom:14px;}
+  .acc-head{
+    padding:14px 16px; cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(90deg, rgba(34,211,238,.08), rgba(167,139,250,.08));
+  }
+  .acc-head h3{margin:0; font-size:16px;}
+  .acc-head .badge{font-size:12px; color:#111; background:var(--accent); padding:4px 8px; border-radius:999px; font-weight:700;}
+  .acc-head .badge.gray{background:#94a3b8; color:#0b1022;}
+  .acc-head .badge.pass{background:var(--green); color:#0b1022;}
+  .acc-head .badge.fail{background:var(--red); color:#fff;}
+  .acc-body{display:none; padding:16px; background:rgba(255,255,255,.02); border-top:1px solid #1e293b;}
+
+  .flex{display:flex; gap:16px; flex-wrap:wrap;}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid #25324a; border-radius:999px; background:#0b1222;}
+  .pill select{
+    background:#000; border:none; color:#fff; font-size:14px; padding:4px 6px; border-radius:6px;
+  }
+
+  .hint{font-size:13px; color:var(--muted); line-height:1.6;}
+
+  /* ラジオ・チェックボックス */
+  .radio-group{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;}
+  .radio-group label, .check-group label{
+    display:inline-flex; align-items:center; gap:6px; padding:10px 16px;
+    border:1px solid #25324a; border-radius:999px; background:#0b1222;
+    cursor:pointer; transition:all .2s; font-size:14px;
+  }
+  .radio-group input[type="radio"], .check-group input[type="checkbox"]{accent-color:var(--accent); width:16px; height:16px;}
+  .radio-group label:has(input:checked), .check-group label:has(input:checked){border-color:var(--accent); background:rgba(34,211,238,.1);}
+  .radio-group label.fail-opt:has(input:checked){border-color:var(--red); background:rgba(239,68,68,.1);}
+  .check-group{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;}
+
+  .scoreline{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .scoreline .score{font-weight:800; color:var(--accent2)}
+
+  .total{
+    position:sticky; bottom:12px; z-index:9; margin-top:24px; padding:14px 16px; border-radius:12px; border:1px solid #1f2b46;
+    background:linear-gradient(90deg, rgba(34,211,238,.08), rgba(167,139,250,.08));
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:space-between;
+  }
+
+  /* 判定ラベル */
+  .result{font-weight:900; letter-spacing:.2px}
+  .result.pass{color:var(--green);}
+  .result.fail{color:var(--red);}
+
+  /* オファー時給 */
+  .offer-wage{
+    font-size:22px; font-weight:900; padding:6px 16px; border-radius:10px;
+    background:linear-gradient(135deg, rgba(34,211,238,.15), rgba(167,139,250,.15));
+    border:1px solid rgba(34,211,238,.3);
+  }
+  .offer-wage.inactive{opacity:.4; font-size:16px;}
+
+  .btns{display:flex; gap:10px; flex-wrap:wrap}
+  button{appearance:none; border:none; cursor:pointer; padding:10px 14px; border-radius:10px; font-weight:700; color:#0b1022; background:var(--accent);}
+  button.secondary{background:var(--accent2); color:#0b1022;}
+  .footer-note{color:var(--muted); font-size:12px; margin-top:6px}
+
+  /* WANT無効状態 */
+  .want-disabled{opacity:.35; pointer-events:none;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="hero">
+        <h1>面接官スコアシート</h1>
+        <div class="sub">MUST/WANT評価｜オファー時給換算</div>
+      </div>
+    </header>
+
+    <!-- 基本情報 -->
+    <section class="card">
+      <div class="row">
+        <div>
+          <label class="small">面接日</label>
+          <input type="text" id="dateField" placeholder="YYYY-MM-DD">
+        </div>
+        <div>
+          <label class="small">候補者名</label>
+          <input type="text" id="nameField" placeholder="例）山田 太郎">
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label class="small">面接官名</label>
+          <input type="text" id="interviewerField" placeholder="例）佐藤 花子">
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== MUST ========== -->
+    <div class="section-label">MUST（足切り）── 全項目クリアで合格</div>
+
+    <div id="mustContainer" class="grid"></div>
+
+    <!-- ========== WANT ========== -->
+    <div class="section-label want">WANT（加点）── 合格者のみ評価</div>
+
+    <div id="wantContainer" class="grid"></div>
+
+    <!-- 総評 -->
+    <section class="card">
+      <label class="small">総評</label>
+      <textarea id="overallComment" placeholder="評価のまとめの記載をしてください。"></textarea>
+    </section>
+
+    <!-- 合計＆アクション -->
+    <section class="total">
+      <div>
+        <div class="scoreline">
+          <span>MUST：</span>
+          <span id="mustScore" class="score">0</span><span>/ 8</span>
+          <span id="mustVerdict" class="result fail">（未評価）</span>
+        </div>
+        <div class="scoreline" style="margin-top:6px">
+          <span>総合点：</span>
+          <span id="totalScore" class="score">0</span><span>/ 12</span>
+          <span>→</span>
+          <span id="offerWage" class="offer-wage inactive">—</span>
+        </div>
+      </div>
+      <div class="btns">
+        <button id="expandAllBtn" class="secondary" type="button">すべて開く</button>
+        <button id="collapseAllBtn" class="secondary" type="button">すべて閉じる</button>
+        <button id="exportBtn" type="button">Excelエクスポート</button>
+      </div>
+      <div class="footer-note">
+        換算：8点＝1,300円｜9点＝1,400円｜10点＝1,500円｜11〜12点＝1,600円｜7点以下＝不合格（must未達）
+      </div>
+    </section>
+  </div>
+
+<script>
+/* ================================================
+   MUST 項目定義
+   ================================================ */
+const MUST_ITEMS = [
+  {
+    id: "work_hours",
+    title: "① 稼働時間要件（45h以上 かつ 1日4h以上）",
+    type: "dual_check",  // 2つの条件を両方満たす
+    checks: [
+      { id: "work_hours_45h", label: "月45時間以上" },
+      { id: "work_hours_4h",  label: "1日4時間以上" }
+    ],
+    points: 2,
+    hint: "両方の条件を満たす場合に2点付与。いずれか未達の場合は0点＝不合格。"
+  },
+  {
+    id: "comprehension",
+    title: "② 理解力・説明力",
+    type: "score_03",  // 0〜3点で採点、2点以上でクリア
+    points: 2,
+    questions: [
+      "志望動機を教えてください。",
+      "これまでのご経験について簡単に教えてください。",
+      "初めての相手に電話をする際、意識している点は何ですか？"
+    ],
+    hint: "0〜3点で採点 → 2点以上でクリア（2点付与）。生スコアはCV管理に転用。",
+    samples: { 3: "要点を簡潔に説明。志望動機も具体。", 2: "要点は概ね説明できる。", 1: "抽象的・的外れ気味。", 0: "要点が伝わらない。" }
+  },
+  {
+    id: "listening",
+    title: "③ 傾聴力・姿勢",
+    type: "score_03",
+    points: 2,
+    questions: [
+      "仕事内容説明後、気になった点はありますか？",
+      "新しい業務を覚える際の進め方を教えてください。"
+    ],
+    hint: "0〜3点で採点 → 2点以上でクリア（2点付与）。生スコアはCV管理に転用。",
+    samples: { 3: "要点理解＋適切な質問。", 2: "理解はできている。質問少なめ。", 1: "理解が浅い。", 0: "理解困難。" }
+  },
+  {
+    id: "tool_usage",
+    title: "④ ツール利用要件（スプレッドシート／エクセル使用可）",
+    type: "yes_no",
+    points: 2,
+    hint: "スプレッドシートまたはエクセルの使用が可能な場合に2点付与。不可の場合は0点＝不合格。"
+  }
+];
+
+/* ================================================
+   WANT 項目定義
+   ================================================ */
+const WANT_ITEMS = [
+  { id: "biz_sales",   title: "① 法人営業経験",           hint: "法人向け営業経験がある場合 +1点" },
+  { id: "teleapo",     title: "② テレアポ経験（IB／OB）",  hint: "インバウンド・アウトバウンドいずれも対象 +1点" },
+  { id: "hours_60",    title: "③ 稼働時間60時間以上",      hint: "月60時間以上の稼働が可能な場合 +1点（must①のクリアも前提）" },
+  { id: "motivation",  title: "④ 志望意欲",               hint: "高いと判断される場合 +1点" }
+];
+
+/* ================================================
+   UI生成: MUST
+   ================================================ */
+const mustContainer = document.getElementById("mustContainer");
+
+MUST_ITEMS.forEach(item => {
+  const acc = document.createElement("section");
+  acc.className = "accordion";
+  acc.id = "must_acc_" + item.id;
+
+  const head = document.createElement("div");
+  head.className = "acc-head";
+  head.innerHTML = `<h3>${item.title}</h3><span class="badge gray" id="badge_${item.id}">未評価</span>`;
+
+  const body = document.createElement("div");
+  body.className = "acc-body";
+
+  let inner = `<div class="hint" style="margin-bottom:10px">${item.hint}</div>`;
+
+  if (item.type === "dual_check") {
+    inner += `<div class="check-group">`;
+    item.checks.forEach(c => {
+      inner += `<label><input type="checkbox" id="${c.id}" data-must="${item.id}"> ${c.label}</label>`;
+    });
+    inner += `</div>`;
+  }
+  else if (item.type === "score_03") {
+    inner += `<div class="flex"><div class="pill">
+      <span>生スコア</span>
+      <select id="raw_${item.id}" data-must="${item.id}">
+        <option value="" selected>未選択</option>
+        <option value="3">3</option><option value="2">2</option>
+        <option value="1">1</option><option value="0">0</option>
+      </select>
+    </div></div>`;
+    if (item.questions) {
+      inner += `<div style="margin-top:10px"><label class="small">質問例</label>
+        <ul class="hint">${item.questions.map(q => `<li>${q}</li>`).join("")}</ul></div>`;
+    }
+    if (item.samples) {
+      inner += `<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--accent);font-weight:700">配点の目安</summary>
+        <div class="qa" style="margin-top:8px">
+          <div>3点: ${item.samples[3]}</div>
+          <div>2点: ${item.samples[2]}</div>
+          <div>1点: ${item.samples[1]}</div>
+          <div>0点: ${item.samples[0]}</div>
+        </div></details>`;
+    }
+  }
+  else if (item.type === "yes_no") {
+    inner += `<div class="radio-group">
+      <label><input type="radio" name="${item.id}" value="yes" data-must="${item.id}"> はい</label>
+      <label class="fail-opt"><input type="radio" name="${item.id}" value="no" data-must="${item.id}"> いいえ</label>
+    </div>`;
+  }
+
+  inner += `<div style="margin-top:12px">
+    <label class="small">コメント</label>
+    <textarea id="${item.id}_comment" placeholder="メモ・補足"></textarea>
+  </div>`;
+
+  body.innerHTML = inner;
+  head.addEventListener("click", () => { body.style.display = (body.style.display === "block") ? "none" : "block"; });
+  acc.appendChild(head);
+  acc.appendChild(body);
+  mustContainer.appendChild(acc);
+});
+
+/* ================================================
+   UI生成: WANT
+   ================================================ */
+const wantContainer = document.getElementById("wantContainer");
+
+WANT_ITEMS.forEach(item => {
+  const acc = document.createElement("section");
+  acc.className = "accordion";
+  acc.id = "want_acc_" + item.id;
+
+  const head = document.createElement("div");
+  head.className = "acc-head";
+  head.innerHTML = `<h3>${item.title}</h3><span class="badge gray" id="wbadge_${item.id}">+1</span>`;
+
+  const body = document.createElement("div");
+  body.className = "acc-body";
+  body.innerHTML = `
+    <div class="hint" style="margin-bottom:10px">${item.hint}</div>
+    <div class="check-group">
+      <label><input type="checkbox" id="want_${item.id}" data-want="${item.id}"> 該当する</label>
+    </div>
+    <div style="margin-top:12px">
+      <label class="small">コメント</label>
+      <textarea id="${item.id}_comment" placeholder="メモ・補足"></textarea>
+    </div>`;
+
+  head.addEventListener("click", () => { body.style.display = (body.style.display === "block") ? "none" : "block"; });
+  acc.appendChild(head);
+  acc.appendChild(body);
+  wantContainer.appendChild(acc);
+});
+
+/* ================================================
+   判定ロジック
+   ================================================ */
+const mustScoreEl  = document.getElementById("mustScore");
+const mustVerdEl   = document.getElementById("mustVerdict");
+const totalScoreEl = document.getElementById("totalScore");
+const offerWageEl  = document.getElementById("offerWage");
+
+function calcAll() {
+  let mustTotal = 0;
+  let allMustEvaluated = true;
+  let allMustCleared = true;
+  const mustDetails = {};
+
+  // --- MUST評価 ---
+  MUST_ITEMS.forEach(item => {
+    const badge = document.getElementById("badge_" + item.id);
+    let cleared = false;
+    let evaluated = false;
+    let rawScore = null;
+
+    if (item.type === "dual_check") {
+      const checks = item.checks.map(c => document.getElementById(c.id).checked);
+      evaluated = true; // チェックボックスは常に評価済み扱い
+      cleared = checks.every(c => c);
+    }
+    else if (item.type === "score_03") {
+      const sel = document.getElementById("raw_" + item.id);
+      if (sel.value === "") {
+        evaluated = false;
+      } else {
+        evaluated = true;
+        rawScore = Number(sel.value);
+        cleared = rawScore >= 2;
+      }
+    }
+    else if (item.type === "yes_no") {
+      const radio = document.querySelector(`input[name="${item.id}"]:checked`);
+      if (!radio) {
+        evaluated = false;
+      } else {
+        evaluated = true;
+        cleared = radio.value === "yes";
+      }
+    }
+
+    if (!evaluated) allMustEvaluated = false;
+    if (!cleared) allMustCleared = false;
+
+    const pts = cleared ? item.points : 0;
+    mustTotal += pts;
+
+    mustDetails[item.id] = { cleared, evaluated, rawScore, pts };
+
+    // バッジ更新
+    if (!evaluated) {
+      badge.className = "badge gray"; badge.textContent = "未評価";
+    } else if (cleared) {
+      badge.className = "badge pass"; badge.textContent = `${pts}点 ✓`;
+    } else {
+      badge.className = "badge fail"; badge.textContent = "不合格";
+    }
+  });
+
+  mustScoreEl.textContent = String(mustTotal);
+
+  // --- MUST判定 ---
+  const mustPassed = allMustEvaluated && allMustCleared;
+
+  if (!allMustEvaluated) {
+    mustVerdEl.className = "result fail";
+    mustVerdEl.textContent = "（未評価項目あり）";
+  } else if (mustPassed) {
+    mustVerdEl.className = "result pass";
+    mustVerdEl.textContent = "＝ 合格";
+  } else {
+    mustVerdEl.className = "result fail";
+    mustVerdEl.textContent = "＝ 不合格（MUST未達）";
+  }
+
+  // --- WANT評価 ---
+  let wantTotal = 0;
+  const wantDetails = {};
+
+  WANT_ITEMS.forEach(item => {
+    const cb = document.getElementById("want_" + item.id);
+    const checked = cb.checked;
+    if (checked) wantTotal += 1;
+    wantDetails[item.id] = checked;
+
+    const wbadge = document.getElementById("wbadge_" + item.id);
+    if (mustPassed && checked) {
+      wbadge.className = "badge pass"; wbadge.textContent = "+1 ✓";
+    } else {
+      wbadge.className = "badge gray"; wbadge.textContent = "+1";
+    }
+  });
+
+  // WANTコンテナの有効/無効
+  wantContainer.className = mustPassed ? "grid" : "grid want-disabled";
+
+  // --- 総合点 & オファー時給 ---
+  const grandTotal = mustPassed ? mustTotal + wantTotal : mustTotal;
+  totalScoreEl.textContent = String(grandTotal);
+
+  if (!allMustEvaluated) {
+    offerWageEl.className = "offer-wage inactive";
+    offerWageEl.textContent = "—";
+  } else if (!mustPassed) {
+    offerWageEl.className = "offer-wage inactive";
+    offerWageEl.textContent = "不合格";
+  } else {
+    offerWageEl.className = "offer-wage";
+    if (grandTotal >= 11)     offerWageEl.textContent = "1,600円";
+    else if (grandTotal >= 10) offerWageEl.textContent = "1,500円";
+    else if (grandTotal >= 9)  offerWageEl.textContent = "1,400円";
+    else                       offerWageEl.textContent = "1,300円";
+  }
+}
+
+// --- イベントリスナー ---
+document.querySelectorAll('[data-must]').forEach(el => {
+  el.addEventListener("change", calcAll);
+});
+document.querySelectorAll('[data-want]').forEach(el => {
+  el.addEventListener("change", calcAll);
+});
+calcAll();
+
+/* ================================================
+   すべて開く / 閉じる
+   ================================================ */
+document.getElementById("expandAllBtn").addEventListener("click", () => {
+  document.querySelectorAll(".acc-body").forEach(b => b.style.display = "block");
+});
+document.getElementById("collapseAllBtn").addEventListener("click", () => {
+  document.querySelectorAll(".acc-body").forEach(b => b.style.display = "none");
+});
+
+/* ================================================
+   Excel出力
+   ================================================ */
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const rawDate = document.getElementById("dateField").value || "";
+  const dateForFile = (rawDate || "date").replace(/[^0-9]/g, "");
+  const nameVal = document.getElementById("nameField").value || "";
+  const interviewerVal = document.getElementById("interviewerField").value || "";
+
+  const rows = [
+    ["面接日", rawDate],
+    ["候補者名", nameVal],
+    ["面接官名", interviewerVal],
+    [],
+    ["=== MUST項目 ===", "判定", "スコア/状態", "コメント"]
+  ];
+
+  MUST_ITEMS.forEach(item => {
+    let status = "";
+    const comment = document.getElementById(item.id + "_comment").value;
+
+    if (item.type === "dual_check") {
+      const checks = item.checks.map(c => document.getElementById(c.id).checked ? "✓" : "✗");
+      status = item.checks.map((c, i) => c.label + ":" + checks[i]).join(" / ");
+      const cleared = item.checks.every((c) => document.getElementById(c.id).checked);
+      rows.push([item.title, cleared ? "クリア(2点)" : "未達(0点)", status, comment]);
+    }
+    else if (item.type === "score_03") {
+      const sel = document.getElementById("raw_" + item.id);
+      const raw = sel.value || "未選択";
+      const cleared = sel.value !== "" && Number(sel.value) >= 2;
+      rows.push([item.title, cleared ? "クリア(2点)" : (sel.value === "" ? "未評価" : "未達(0点)"), "生スコア:" + raw, comment]);
+    }
+    else if (item.type === "yes_no") {
+      const radio = document.querySelector(`input[name="${item.id}"]:checked`);
+      const val = radio ? (radio.value === "yes" ? "はい" : "いいえ") : "未選択";
+      const cleared = radio && radio.value === "yes";
+      rows.push([item.title, cleared ? "クリア(2点)" : (radio ? "未達(0点)" : "未評価"), val, comment]);
+    }
+  });
+
+  rows.push([]);
+  rows.push(["MUST合計", document.getElementById("mustScore").textContent + "/8", document.getElementById("mustVerdict").textContent]);
+
+  rows.push([]);
+  rows.push(["=== WANT項目 ===", "該当", "コメント"]);
+
+  WANT_ITEMS.forEach(item => {
+    const cb = document.getElementById("want_" + item.id);
+    const comment = document.getElementById(item.id + "_comment").value;
+    rows.push([item.title, cb.checked ? "該当(+1)" : "非該当", comment]);
+  });
+
+  rows.push([]);
+  rows.push(["総合点", document.getElementById("totalScore").textContent + "/12"]);
+  rows.push(["オファー時給", document.getElementById("offerWage").textContent]);
+  rows.push([]);
+  rows.push(["総評", document.getElementById("overallComment").value]);
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "スコアシート");
+  XLSX.writeFile(wb, `スコアシート_${nameVal || "candidate"}_${dateForFile}.xlsx`);
+});
+
+/* ================================================
+   日付ピッカー
+   ================================================ */
+flatpickr("#dateField", {
+  dateFormat: "Y-m-d",
+  allowInput: true,
+  defaultDate: new Date(),
+});
+</script>
+</body>
+</html>
