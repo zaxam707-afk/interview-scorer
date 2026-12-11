@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>面接官スコアシート｜9項目基準</title>
-<meta name="claude:search" content="CO課の業務委託採用面接で使う面接官用スコアシート。9項目を各1点で採点し、合計8点で1,400円、9点で1,500円の提示時給を自動判定する。項目ごとのチェックリスト・メモ欄、ロープレ用2分30秒タイマー、Excel出力とシート貼り付け用コピーがある。深緑と淡い黄色の採点表スタイル。">
+<meta name="claude:search" content="CO課の業務委託採用面接で使う面接官用スコアシート。基礎条件3項目とスキル判定4項目を各1点で採点し、基礎条件に0点があれば不採用、スキル3点で1,400円、4点で1,500円の提示時給を自動判定する。項目ごとのチェックリスト・メモ欄、ロープレ用2分30秒タイマー、Excel出力とシート貼り付け用コピーがある。深緑と淡い黄色の採点表スタイル。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
@@ -35,7 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <header class="top">
   <h1>面接官スコアシート</h1>
-  <p>9項目（各1点・9点満点）｜8点＝1,400円・9点＝1,500円</p>
+  <p>基礎条件3項目（必須）＋スキル判定4項目｜スキル3点＝1,400円・4点＝1,500円</p>
   <div class="meta">
     <label>面接日<input type="date" id="date"></label>
     <label>候補者名<input type="text" id="cand" placeholder="山田 太郎"></label>
@@ -83,9 +83,9 @@ textarea{width:100%;min-height:72px;padding:8px 10px;border:1px solid var(--line
 </style>
 <div class="main">
 <div>
-  <div class="sec"><h2>A. 基本条件</h2><span>No.1〜4・各1点｜1つでも0点なら不採用</span></div>
+  <div class="sec"><h2>A. 基礎条件（必須）</h2><span>No.1〜3・各1点｜1つでも0点なら不採用</span></div>
   <div id="must"></div>
-  <div class="sec" style="margin-top:22px"><h2>B. スキル条件</h2><span>No.5〜9・各1点｜1,500円レイヤーを見抜く定量指標</span></div>
+  <div class="sec" style="margin-top:22px"><h2>B. スキル判定</h2><span>No.4〜7・各1点｜2点以下は不採用・3点で1,400円・4点で1,500円</span></div>
   <div id="want"></div>
   <div class="item" style="padding:14px">
     <h3 style="margin:0 0 6px;font-size:16px">総評</h3>
@@ -103,7 +103,7 @@ textarea{width:100%;min-height:72px;padding:8px 10px;border:1px solid var(--line
 .wage{margin-top:10px;font-size:28px;font-weight:700;line-height:1.2}
 .wage.ok{color:var(--ok)}.wage.ng{color:var(--ng)}.wage.pend{color:var(--mut);font-size:20px}
 .why{font-size:13px;color:var(--mut);margin-top:4px}
-.mini{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:12px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:12px}
 .mini div{text-align:center;font-size:11px;border-radius:4px;padding:4px 0;background:var(--fld);border:1px solid var(--line)}
 .mini .m1{background:var(--ok);color:#fff;border-color:var(--ok)}.mini .m0{background:var(--ng);color:#fff;border-color:var(--ng)}
 .table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
@@ -126,10 +126,10 @@ textarea{width:100%;min-height:72px;padding:8px 10px;border:1px solid var(--line
   <div class="res">
     <div class="hd">判定結果</div>
     <div class="bd">
-      <div class="big"><span id="tot">0</span><small> / 9</small></div>
-      <div><div id="wage" class="wage pend">採点中</div><div id="why" class="why">9項目すべて採点すると判定します</div></div>
+      <div class="big"><span id="tot">0</span><small> / 7</small></div>
+      <div><div id="wage" class="wage pend">採点中</div><div id="why" class="why">7項目すべて採点すると判定します</div></div>
       <div class="mini" id="mini"></div>
-      <table class="table"><tr><td>合計 9点（全項目クリア）</td><td>1,500円</td></tr><tr><td>合計 8点（基本条件は満点）</td><td>1,400円</td></tr><tr><td>7点以下／基本条件に0点</td><td>不採用</td></tr></table>
+      <table class="table"><tr><td>基礎条件満点＋スキル4点</td><td>1,500円</td></tr><tr><td>基礎条件満点＋スキル3点</td><td>1,400円</td></tr><tr><td>基礎条件に0点／スキル2点以下</td><td>不採用</td></tr></table>
       <div id="warn" class="warn"></div>
       <div class="acts">
         <button class="btn pri" id="xl" type="button">Excel出力</button>
@@ -155,42 +155,34 @@ textarea{width:100%;min-height:72px;padding:8px 10px;border:1px solid var(--line
 <script>
 {
 const ITEMS=[
- {id:"M1",n:1,g:"must",t:"稼働時間・開始時期・条件合意",step:"STEP2〜4",how:"ヒアリング",
-  c:"<b>月45時間以上</b>かつ<b>平日9〜18時枠（12〜13時休憩）</b>での具体的な稼働時間の確保ができ、<b>最短本日から1週間以内（基本3日以内）</b>に稼働開始でき、求人票記載内容との認識相違がない",
-  chk:["月45時間以上","平日9〜18時枠で確保","1週間以内に開始可（基本3日以内）","求人票との認識相違なし"],
-  f:[["想定稼働（週◯日・◯時間）","text"],["稼働開始可能日","date"]],
+ {id:"M1",n:1,code:"M1",g:"must",t:"稼働時間・開始時期・条件合意",step:"STEP2〜4（ロープレ前に判定）",how:"ヒアリング",
+  c:"<b>月45時間以上</b>かつ<b>平日9〜18時枠（12〜13時休憩）</b>での稼働確保ができ、<b>契約締結日から1週間以内に初回の顧客稼働を開始</b>でき（※面接日から約7〜10日以内目安／1週間超え・学習中は不可）、求人票記載内容との認識相違がない",
+  chk:["STEP1：PCで参加している","月45時間以上","平日9〜18時枠で確保","契約締結から1週間以内に顧客稼働開始","他社・学習中ではない","求人票との認識相違なし"],
+  f:[["想定稼働（週◯日・◯時間）","text"],["顧客稼働開始の見込み日","date"]],
   memo:"ヒアリング内容・懸念点"},
- {id:"M2",n:2,g:"must",t:"電話口での安心トーン・明瞭さ",step:"STEP6",how:"電話ロープレで判定",
+ {id:"M2",n:2,code:"M2",g:"must",t:"電話口での安心トーン・明瞭さ",step:"STEP6（ロープレ後に判定）",how:"電話ロープレ",
   c:"聞き返し不要な声量・スピードで、相手に安心感を与える明るいトーン・語尾まで明瞭な発音で話せている",
-  chk:["聞き返し不要な声量","聞き取れるスピード","語尾まで明瞭","第一声が明るい"],memo:"声・話し方の所感"},
- {id:"M3",n:3,g:"must",t:"素直さ・指示遵守",step:"STEP6",how:"台本・括弧指示で判定",
+  chk:["聞き返し不要な声量","間を守るスピード","語尾まで明瞭","第一声が明るい"],memo:"声・話し方の所感"},
+ {id:"M3",n:3,code:"M3",g:"must",t:"素直さ・指示遵守",step:"STEP6（ロープレ後に判定）",how:"台本・括弧指示",
   c:"共有された台本通りの読み上げ、および括弧内の指示（間・トーン・確認事項等）を自己流に崩さず素直に遵守できた",
-  chk:["台本通りに読み上げ","（明るいトーン）を守れた","（一呼吸おいて）を守れた","社名・名前の再名乗り"],memo:"崩れた箇所・気になった点"},
- {id:"M4",n:4,g:"must",t:"ツール・回線環境",step:"STEP1",how:"PCスペック・スピードテスト判定",
-  c:"推奨スペック（CPU Core i5 第10世代以上・メモリ8GB以上［同時利用16GB推奨］・USB有線ヘッドセット・Chrome最新版）およびGoogleスピードテスト実測（上り5Mbps/下り10Mbps以上［同時利用時は上り10/下り20Mbps以上］）を満たし、画面共有・チャット操作が遅延なく行えた",
-  chk:["PCで参加","Core i5 第10世代以上","メモリ8GB以上","USB有線ヘッドセット","Chrome最新版","画面共有が遅延なく完了"],
-  f:[["メモリ（GB）","number"],["上り（Mbps）","number"],["下り（Mbps）","number"],["接続","sel",["","有線LAN","Wi-Fi"]]],
-  speed:1,memo:"機種名・環境メモ"},
- {id:"W1",n:5,g:"want",t:"切り返し＋質問転換",need:1,step:"STEP6",how:"ロープレ",
+  chk:["台本通りに読み上げ","（明るいトーン）を守れた","（一呼吸おいて）を守れた","社名・名前の再名乗り・復唱"],memo:"崩れた箇所・気になった点"},
+ {id:"S1",n:4,code:"S1",g:"want",t:"切り返し＋質問転換",step:"STEP6",how:"ロープレ",
   c:"「一切お断り・他社契約中」の強い断りに対し、<b>3秒以内にクッション言葉＋疑問形</b>（「〜でしょうか？」「〜ですか？」）で会話を継続できた（※引き下がり・ゴリ押しは0点）",
   kpi:"アポ率 0.80%以上 を生み出す突破力",chk:["3秒以内に第一声","クッション言葉あり","疑問形で終わる"],ex:1,memo:"実際の切り返しの発言"},
- {id:"W2",n:6,g:"want",t:"高回転テンポ完結（DPH25回転力）",need:1,step:"STEP6",how:"ロープレ・タイマー計測",
-  c:"架電開始から終話までを<b>制限時間2分30秒以内</b>で完結でき、かつ相手の返答に対して<b>2秒以上の無言・詰まりなく</b>主導権を握って進行できた（※2分31秒以上・間延びは0点）",
+ {id:"S2",n:5,code:"S2",g:"want",t:"高回転テンポ完結（DPH25回転力）",step:"STEP6",how:"ロープレ・タイマー計測",
+  c:"架電開始から終話（初期アプローチ〜日程打診）までを<b>制限時間2分30秒以内</b>で完結でき、かつ相手の返答に対して<b>2秒以上の無言・詰まりなく</b>主導権を握って進行できた（※2分31秒以上・間延びは0点）",
   kpi:"DPH 25.0以上 の通話テンポ・回転力",chk:["2秒以上の無言・詰まりなし","主導権を握って進行"],timer:1,memo:"テンポ・詰まった箇所"},
- {id:"W3",n:7,g:"want",t:"クロージング提案力",step:"STEP6",how:"ロープレ",
+ {id:"S3",n:6,code:"S3",g:"want",t:"クロージング提案力",step:"STEP6",how:"ロープレ",
   c:"切り返し後、相手が時間を作れると答えた際に、<b>具体的な日程（曜日・時間帯）を自分から提示してアポ確定</b>まで持っていけた",
   kpi:"リード率 1.60%以上 への誘導力",chk:["日程を自分から提示","日時を復唱して確定"],f:[["確定させた日程","text"]],memo:"クロージングの様子"},
- {id:"W4",n:8,g:"want",t:"数値改善・検証思考",step:"STEP5",how:"ヒアリング",
-  c:"「20件連続で断られたらどう立て直すか？」に対し、感情論ではなく<b>「受付突破率・トークの切る箇所・架電時間帯」など具体的な変数・数値の改善策</b>を1つ以上挙げられた",
-  kpi:"高難易度案件での自走・再現性",chk:["受付突破率","トークの切る箇所","架電時間帯・リスト傾向","その他の変数"],memo:"回答内容（できるだけそのまま）"},
- {id:"W5",n:9,g:"want",t:"高稼働コミット",step:"STEP2",how:"ヒアリング",
-  c:"月間 <b>60時間以上</b> の稼働が可能であり、シフトの安定提出に同意している",
-  kpi:"昇給優遇枠・安定戦力化",chk:["月60時間以上可能","シフト安定提出（前月20日）に同意"],f:[["想定月間稼働（時間）","number"]],memo:"稼働見込みのメモ"}
+ {id:"S4",n:7,code:"S4",g:"want",t:"数値改善・検証思考",step:"STEP5",how:"ヒアリング",
+  c:"「20件連続で断られたらどう立て直すか？」に対し、感情論（「気合で頑張る」）ではなく<b>「受付突破率・トークの切る箇所・架電時間帯」など具体的な変数・数値の改善策</b>を1つ以上挙げられた",
+  kpi:"高難易度案件での自走・再現性",chk:["受付突破率","トークの切る箇所","架電時間帯・リスト傾向","その他の変数"],memo:"回答内容（できるだけそのまま）"}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const card=it=>`<section class="item" id="card_${it.id}">
  <div class="ih"><div class="no">${it.n}</div>
-  <div class="it"><h3>${it.need?'<span class="tag">1,500円必須</span>':''}${it.t}</h3><small>${it.step}｜${it.how}${it.kpi?'｜狙い：'+it.kpi:''}</small></div>
+  <div class="it"><h3>${it.need?'<span class="tag">1,500円必須</span>':''}${it.t}</h3><small>${it.step}｜${it.how}｜台本：${it.code}${it.kpi?'｜狙い：'+it.kpi:''}</small></div>
   <div class="sc" role="group" aria-label="No.${it.n}の点数"><button type="button" data-s="${it.id}" data-v="1">1</button><button type="button" data-s="${it.id}" data-v="0">0</button></div></div>
  <div class="crit">${it.c}</div>
  <details class="more"${it.timer?' open':''}><summary>チェック・メモ</summary><div class="body">
@@ -204,7 +196,7 @@ const card=it=>`<section class="item" id="card_${it.id}">
 document.getElementById("must").innerHTML=ITEMS.filter(i=>i.g==="must").map(card).join('');
 document.getElementById("want").innerHTML=ITEMS.filter(i=>i.g==="want").map(card).join('');
 
-const KEY="interviewScorer9_v1";
+const KEY="interviewScorer7_v1";
 let S={sc:{},v:{},ms:0};
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -223,28 +215,25 @@ function judge(){
  const vals=ITEMS.map(i=>S.sc[i.id]);const done=vals.every(v=>v===0||v===1);
  const tot=vals.reduce((a,v)=>a+(v===1?1:0),0);
  const mustNg=ITEMS.filter(i=>i.g==="must"&&S.sc[i.id]===0).map(i=>"No."+i.n);
+ const sk=ITEMS.filter(i=>i.g==="want").reduce((a,i)=>a+(S.sc[i.id]===1?1:0),0);
+ const skDone=ITEMS.filter(i=>i.g==="want").every(i=>S.sc[i.id]===0||S.sc[i.id]===1);
  let wage="",cls="pend",why="";
- if(mustNg.length){wage="不採用";cls="ng";why=`基本条件未達（${mustNg.join("・")}が0点）`}
+ if(mustNg.length){wage="不採用";cls="ng";why=`基礎条件未達（${mustNg.join("・")}が0点）→ルートA`}
+ else if(skDone&&sk<=2){wage="不採用";cls="ng";why=`スキル判定 ${sk}/4（2点以下）→ルートA`}
  else if(!done){wage="採点中";why=`残り${vals.filter(v=>v!==0&&v!==1).length}項目`}
- else if(tot===9){wage="1,500円";cls="ok";why="全9項目クリア"}
- else if(tot===8){wage="1,400円";cls="ok";why=`${ITEMS.filter(i=>S.sc[i.id]===0).map(i=>"No."+i.n).join("・")}が0点`}
- else{wage="不採用";cls="ng";why=`合計${tot}点（8点未満）`}
- return {tot,wage,cls,why,done}}
+ else if(sk===4){wage="1,500円";cls="ok";why="基礎条件満点＋スキル4/4 →ルートB"}
+ else{wage="1,400円";cls="ok";why=`基礎条件満点＋スキル3/4（${ITEMS.filter(i=>S.sc[i.id]===0).map(i=>"No."+i.n).join("・")}が0点）→ルートB`}
+ return {tot,sk,wage,cls,why,done}}
 function calc(){
  const r=judge();
  $("tot").textContent=r.tot;const w=$("wage");w.textContent=r.wage;w.className="wage "+r.cls;$("why").textContent=r.why;
  $("mini").innerHTML=ITEMS.map(i=>`<div class="${S.sc[i.id]===1?'m1':S.sc[i.id]===0?'m0':''}">${i.n}</div>`).join('');
  document.querySelectorAll("[data-s]").forEach(b=>{const on=S.sc[b.dataset.s]===+b.dataset.v;b.className=on?"on"+b.dataset.v:"";b.setAttribute("aria-pressed",on)});
  const warn=[];
- if(S.sc.M4===0)warn.push("No.4が0点：PC・回線要件未達のため面談終了（早期終了トーク）。");
- if(S.sc.M1===0)warn.push("No.1が0点：ロープレを行わず早期終了トークへ。");
- if(S.ms>150000)warn.push(`ロープレ ${fmt(S.ms)}：2分30秒超のためNo.6は0点の基準です。`);
+ if(S.sc.M1===0)warn.push("No.1が0点：ロープレを行わず早期終了トーク②へ。");
+  if(S.ms>150000)warn.push(`ロープレ ${fmt(S.ms)}：2分30秒超のためNo.5は0点の基準です。`);
  $("warn").style.display=warn.length?"block":"none";$("warn").textContent=warn.join(" ");
- const up=parseFloat(S.v.M4_f1),dn=parseFloat(S.v.M4_f2),el=$("spd");
- if(isNaN(up)||isNaN(dn)){el.textContent="";el.className="auto"}
- else if(up>=10&&dn>=20){el.textContent="回線：同時利用基準（上り10/下り20）クリア";el.className="auto ok"}
- else if(up>=5&&dn>=10){el.textContent="回線：最低基準（上り5/下り10）クリア／同時利用基準は未達";el.className="auto ok"}
- else{el.textContent="回線：最低基準（上り5/下り10Mbps）未達";el.className="auto ng"}}
+}
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;const id=b.dataset.s,v=+b.dataset.v;S.sc[id]=S.sc[id]===v?undefined:v;save();calc()});
 document.addEventListener("input",e=>{if(e.target.matches("[data-k],#"+META.join(",#")))collect()});
@@ -262,8 +251,8 @@ $("xl").addEventListener("click",async()=>{
  const r=judge();
  const rows=[["面接日",S.v.date||""],["候補者名",S.v.cand||""],["面接官名",S.v.iv||""],["候補者の意思",S.v.intent||""],["回答期限",S.v.due||""],[],
   ["No.","評価項目","点数","チェック済み","記録","メモ"]];
- ITEMS.forEach(it=>{if(it.id==="W1")rows.push([]);rows.push([it.n,it.t,scTxt(S.sc[it.id]),chkText(it),fText(it),S.v[it.id+"_memo"]||""])});
- rows.push([],["合計点",`${r.tot}/9`],["判定・提示時給",r.wage],["判定理由",r.why],[],["総評",S.v.overall||""]);
+ ITEMS.forEach(it=>{if(it.id==="S1")rows.push([]);rows.push([it.n,it.t,scTxt(S.sc[it.id]),chkText(it),fText(it),S.v[it.id+"_memo"]||""])});
+ rows.push([],["合計点",`${r.tot}/7`],["スキル判定",`${r.sk}/4`],["判定・提示時給",r.wage],["判定理由",r.why],[],["総評",S.v.overall||""]);
  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:12},{wch:30},{wch:6},{wch:36},{wch:32},{wch:50}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"スコアシート");
  const name=`スコアシート_${(S.v.cand||"候補者").replace(/[\\/:*?"<>|]/g,"")}_${(S.v.date||today()).replace(/-/g,"")}.xlsx`;
